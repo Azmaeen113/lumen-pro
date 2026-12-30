@@ -4,7 +4,7 @@ import * as E from './appengine.js';
 
 const root = document.querySelector('#app');
 const APP = root.dataset.app; // 'markets' | 'earn'
-const STORE = 'lumen-demo-app';
+const STORE = 'aave-demo-app';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -38,7 +38,7 @@ const P = {
   chart: 'M4 16V9M10 16V4M16 16v-5', globe: 'M3 10h14M10 3c4 4 4 10 0 14M10 3c-4 4-4 10 0 14M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0z', vote: 'M4 11h12v5H4zM7 7l2 2 4-5', doc: 'M5 3h10v14H5zM8 7h4M8 11h4', help: 'M8 8a2 2 0 1 1 3 1.700c-.7.4-1 .8-1 1.800M10 14h.01M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0z', bridge: 'M3 14V9a7 7 0 0 1 14 0v5M3 14h3v-4M17 14h-3v-4',
 };
 const ic = (n) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${P[n]}" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const MARK = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#lumen-mark"/></svg>';
+const MARK = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#aave-mark"/></svg>';
 const tok = (sym, cls = '') => { const a = E.ASSETS[sym]; return `<span class="tk ${cls}" style="--c:${a.color}" aria-hidden="true">${a.glyph}</span>`; };
 const wait = (msg, sub = '') => `<div class="empty"><b>${msg}</b>${sub ? `<p>${sub}</p>` : ''}</div>`;
 const needWallet = () => `<div class="empty">${MARK}<b>Connect the demo wallet</b><p>Try every feature with play money. No real wallet or funds are used.</p><button class="b b--w" data-do="connect">Connect demo wallet</button></div>`;
@@ -74,7 +74,7 @@ function rowsHtml() {
 }
 const head = () => COLS.map(([k, l]) => `<th aria-sort="${ui.sort === k ? (ui.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button data-sort="${k}">${l}<i>${ui.sort === k ? (ui.dir > 0 ? '↑' : '↓') : '↕'}</i></button></th>`).join('') + '<th></th>';
 const savingsBar = (label) => `<div class="save"><span class="tk tk--xl" style="--c:#12c84f" aria-hidden="true">L</span><div><b>Earn with sLUSD</b><small>LUSD yield, withdraw at any time.</small></div>${stat('Total deposited', '$318.40M')}${stat('APY', pct(E.SAVE_APY))}${label}</div>`;
-const marketHero = () => { const t = sums(pools('v3')); return `<section class="hero"><div><h1><span class="tk" style="--c:#6f7cba" aria-hidden="true">Ξ</span>Core <em>V3</em></h1><p>Supply and borrow the widest range of assets on Lumen.</p></div>${stat('Total market size', '$' + short(t.in))}${stat('Total available', '$' + short(t.in - t.out))}${stat('Total borrows', '$' + short(t.out))}</section>`; };
+const marketHero = () => { const t = sums(pools('v3')); return `<section class="hero"><div><h1><span class="tk" style="--c:#6f7cba" aria-hidden="true">Ξ</span>Core <em>V3</em></h1><p>Supply and borrow the widest range of assets on aave.</p></div>${stat('Total market size', '$' + short(t.in))}${stat('Total available', '$' + short(t.in - t.out))}${stat('Total borrows', '$' + short(t.out))}</section>`; };
 const V = {
   markets: () => `${marketHero()}<div class="wrap">${savingsBar('<a class="b" href="#savings">View details</a>')}
     <div class="tools"><label class="find">${ic('search')}<input type="search" placeholder="Search asset name or symbol" aria-label="Search assets" value="" data-q></label><select aria-label="Category" data-cat>${['All', 'Stablecoins', 'ETH', 'BTC', 'Other'].map((c) => `<option value="${c}"${c === ui.cat ? ' selected' : ''}>${c === 'All' ? 'All categories' : c}</option>`).join('')}</select></div>
@@ -121,7 +121,7 @@ const V = {
   },
   home: () => {
     const ms = proMarkets(), worth = total(S.supply, 'earn') - total(S.debt, 'earn');
-    return `<div class="ph"><div><h1>Home</h1><p>Everything you hold in Lumen Pro.</p></div>${stat('Net worth', usd(worth))}${stat('Supplied', usd(total(S.supply, 'earn')))}${stat('Borrowed', usd(total(S.debt, 'earn')))}</div>${!S.connected ? needWallet() : ms.map((m) => {
+    return `<div class="ph"><div><h1>Home</h1><p>Everything you hold in aave Pro.</p></div>${stat('Net worth', usd(worth))}${stat('Supplied', usd(total(S.supply, 'earn')))}${stat('Borrowed', usd(total(S.debt, 'earn')))}</div>${!S.connected ? needWallet() : ms.map((m) => {
       const a = E.account(S, m), hold = E.MARKETS[m].list.filter((s) => E.supplied(S, m, s) || E.owed(S, m, s));
       return `<section class="panel"><h2>${E.MARKETS[m].name} <small>Health <span class="${hfCls(a.health)}">${hf(a.health)}</span></small></h2>${hold.length ? `<ul class="list">${hold.flatMap((s) => [[E.supplied(S, m, s), 'Supplied', 'withdraw', 'Withdraw'], [E.owed(S, m, s), 'Borrowed', 'repay', 'Repay']].filter(([v]) => v).map(([v, l, act, b]) => `<li>${tok(s)}<span><b>${s}</b><small>${l}</small></span><span class="r"><b>${num(v)}</b><small>${usd(v * E.ASSETS[s].price)}</small></span><button class="b" data-act="${act}" data-m="${m}" data-s="${s}">${b}</button></li>`)).join('')}</ul>` : wait('No positions here yet')}</section>`;
     }).join('') + walletPanel()}`;
@@ -168,9 +168,9 @@ const walletBtn = () => (S.connected ? `<button class="b" data-do="account"><i c
 const foot = '<footer class="foot"><nav><a href="https://azmaeen113.github.io/lumen-demo-site/pages/legal.html">Terms</a><a href="https://azmaeen113.github.io/lumen-demo-site/pages/legal.html">Privacy</a><a href="https://azmaeen113.github.io/lumen-demo-site/pages/docs.html">Docs</a><a href="https://azmaeen113.github.io/lumen-demo-site/pages/faqs.html">FAQs</a><a href="https://azmaeen113.github.io/lumen-demo-site/pages/help.html">Get Support</a><button data-do="privacy">Manage analytics</button></nav><p>Fictional demo. Balances, prices and rates are not real.</p></footer>';
 function frame() {
   root.innerHTML = APP === 'markets'
-    ? `<div class="ann" data-ann><span>${MARK}Lumen App is available on iOS and Android <a href="app.html">Get the app ↗</a></span><button data-do="ann" aria-label="Dismiss">×</button></div>
-      <header class="top"><a class="brand" href="https://azmaeen113.github.io/lumen-demo-site/" aria-label="Lumen home">${MARK}lumen</a><nav aria-label="App">${NAV.map(link).join('')}<details class="more"><summary>More</summary><div>${[['https://azmaeen113.github.io/lumen-demo-site/pages/insights.html', 'Insights'], ['https://azmaeen113.github.io/lumen-demo-site/pages/governance.html', 'Governance'], ['https://azmaeen113.github.io/lumen-demo-site/pages/docs.html', 'Docs'], ['https://azmaeen113.github.io/lumen-demo-site/pages/faqs.html', 'FAQs']].map(ext).join('')}</div></details></nav><div class="acts"><a class="b" href="https://azmaeen113.github.io/lumen-pro/">Lumen V4 ↗</a><button class="b" data-do="swap">${ic('swap')}Swap</button><button class="b" data-do="bridge">${ic('bridge')}Bridge LUSD</button><span data-netbtn></span><span data-wallet></span><button class="b b--i" data-do="settings" aria-label="Settings">${ic('gear')}</button></div></header><main data-view></main>${foot}`
-    : `<div class="proapp"><aside><a class="brand" href="https://azmaeen113.github.io/lumen-demo-site/" aria-label="Lumen home">${MARK}lumen <em>PRO</em></a><nav aria-label="App">${NAV.slice(0, 2).map(link).join('')}<h3>Explore</h3>${NAV.slice(2).map(link).join('')}<button data-do="swap">${ic('swap')}Swap</button><h3>Protocol</h3>${[['https://azmaeen113.github.io/lumen-demo-site/pages/insights.html', 'Insights', 'chart'], ['https://azmaeen113.github.io/lumen-demo-site/pages/v3.html', 'Protocol', 'globe'], ['https://azmaeen113.github.io/lumen-demo-site/pages/governance.html', 'Governance', 'vote'], ['https://azmaeen113.github.io/lumen-demo-site/pages/docs.html', 'Developer Docs', 'doc']].map(ext).join('')}<h3>Support</h3>${[['https://azmaeen113.github.io/lumen-demo-site/pages/help.html', 'Help', 'help']].map(ext).join('')}</nav><a class="tip" href="https://azmaeen113.github.io/lumen-app/"><b>Looking for V3?</b><small>Open the Core market</small></a></aside><div class="body"><header class="ptop"><span class="demo">Demo mode</span><span data-netbtn></span><span data-wallet></span><button class="b b--i" data-do="settings" aria-label="Settings">${ic('gear')}</button></header><main data-view></main>${foot}</div></div>`;
+    ? `<div class="ann" data-ann><span>${MARK}aave App is available on iOS and Android <a href="app.html">Get the app ↗</a></span><button data-do="ann" aria-label="Dismiss">×</button></div>
+      <header class="top"><a class="brand" href="https://azmaeen113.github.io/lumen-demo-site/" aria-label="aave home">${MARK}aave</a><nav aria-label="App">${NAV.map(link).join('')}<details class="more"><summary>More</summary><div>${[['https://azmaeen113.github.io/lumen-demo-site/pages/insights.html', 'Insights'], ['https://azmaeen113.github.io/lumen-demo-site/pages/governance.html', 'Governance'], ['https://azmaeen113.github.io/lumen-demo-site/pages/docs.html', 'Docs'], ['https://azmaeen113.github.io/lumen-demo-site/pages/faqs.html', 'FAQs']].map(ext).join('')}</div></details></nav><div class="acts"><a class="b" href="https://azmaeen113.github.io/lumen-pro/">aave V4 ↗</a><button class="b" data-do="swap">${ic('swap')}Swap</button><button class="b" data-do="bridge">${ic('bridge')}Bridge LUSD</button><span data-netbtn></span><span data-wallet></span><button class="b b--i" data-do="settings" aria-label="Settings">${ic('gear')}</button></div></header><main data-view></main>${foot}`
+    : `<div class="proapp"><aside><a class="brand" href="https://azmaeen113.github.io/lumen-demo-site/" aria-label="aave home">${MARK}aave <em>PRO</em></a><nav aria-label="App">${NAV.slice(0, 2).map(link).join('')}<h3>Explore</h3>${NAV.slice(2).map(link).join('')}<button data-do="swap">${ic('swap')}Swap</button><h3>Protocol</h3>${[['https://azmaeen113.github.io/lumen-demo-site/pages/insights.html', 'Insights', 'chart'], ['https://azmaeen113.github.io/lumen-demo-site/pages/v3.html', 'Protocol', 'globe'], ['https://azmaeen113.github.io/lumen-demo-site/pages/governance.html', 'Governance', 'vote'], ['https://azmaeen113.github.io/lumen-demo-site/pages/docs.html', 'Developer Docs', 'doc']].map(ext).join('')}<h3>Support</h3>${[['https://azmaeen113.github.io/lumen-demo-site/pages/help.html', 'Help', 'help']].map(ext).join('')}</nav><a class="tip" href="https://azmaeen113.github.io/lumen-app/"><b>Looking for V3?</b><small>Open the Core market</small></a></aside><div class="body"><header class="ptop"><span class="demo">Demo mode</span><span data-netbtn></span><span data-wallet></span><button class="b b--i" data-do="settings" aria-label="Settings">${ic('gear')}</button></header><main data-view></main>${foot}</div></div>`;
 }
 function draw() {
   const [name, arg] = route();
@@ -273,7 +273,7 @@ function privacy() {
   box.className = 'priv'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Privacy choices');
   box.innerHTML = '<b>We value your privacy</b><p>We use analytics to understand how the app is used and to improve it. Your choice is saved in this browser. See our <a href="https://azmaeen113.github.io/lumen-demo-site/pages/legal.html#cookies">Cookie Policy</a>.</p><div class="row"><button class="b" data-ok="0">Opt out</button><button class="b b--w" data-ok="1">Allow analytics</button></div>';
   document.body.append(box);
-  $$('button', box).forEach((b) => b.addEventListener('click', () => { const y = b.dataset.ok === '1'; try { localStorage.setItem('lumen-analytics', JSON.stringify([true, y, y, y])); } catch {} box.remove(); }));
+  $$('button', box).forEach((b) => b.addEventListener('click', () => { const y = b.dataset.ok === '1'; try { localStorage.setItem('aave-analytics', JSON.stringify([true, y, y, y])); } catch {} box.remove(); }));
 }
 
 /* ---------- events ---------- */
@@ -281,7 +281,7 @@ const DO = {
   close: closeDlg, connect: connectDialog, account: accountDialog, settings: settingsDialog, submit,
   swap: () => swapDialog(), bridge: () => bridgeDialog(), network: networkDialog,
   privacy: () => { if (dlg.open) closeDlg(); privacy(); },
-  ann: () => { $('[data-ann]').remove(); try { sessionStorage.setItem('lumen-ann', '1'); } catch {} },
+  ann: () => { $('[data-ann]').remove(); try { sessionStorage.setItem('aave-ann', '1'); } catch {} },
   login: () => { S.connected = true; save(); closeDlg(); draw(); toast('Demo wallet connected'); },
   logout: () => { S.connected = false; save(); closeDlg(); draw(); toast('Disconnected'); },
   reset: () => { const on = S.connected; S = E.fresh(); S.connected = on; save(); closeDlg(); draw(); toast('Demo reset'); },
@@ -320,5 +320,5 @@ setInterval(() => {
 }, 3000);
 
 frame();
-try { if (sessionStorage.getItem('lumen-ann')) $('[data-ann]')?.remove(); if (!localStorage.getItem('lumen-analytics')) privacy(); } catch {}
+try { if (sessionStorage.getItem('aave-ann')) $('[data-ann]')?.remove(); if (!localStorage.getItem('aave-analytics')) privacy(); } catch {}
 draw();
