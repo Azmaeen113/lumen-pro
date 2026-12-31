@@ -156,7 +156,7 @@ const WALLETS = [
   ['walletconnect', 'WalletConnect', '#3b99fc', 'W'], ['rabby', 'Rabby', '#7084ff', 'R'], ['okx', 'OKX Wallet', '#111', 'O'], ['phantom', 'Phantom', '#ab9ff2', 'P'],
   ['rainbow', 'Rainbow', '#f1517b', 'R'], ['ledger', 'Ledger', '#222', 'L'], ['safe', 'Safe', '#12 a45a'.replace(' ',''), 'S'], ['other', 'Browser wallet', '#6b7280', '+'],
 ];
-const PREVIEW_WALLETS = APP === 'markets'
+const EXTRA_WALLETS = APP === 'markets'
   ? Array.from({ length: 615 }, (_, i) => [`preview-${i + 1}`, `Wallet ${String(i + 1).padStart(3, '0')}`])
   : [];
 const NETWORKS = [
@@ -168,10 +168,10 @@ const wtok = (c, g) => `<span class="wtk" style="--c:${c}" aria-hidden="true">${
 const walletOptions = (query = '') => {
   const q = query.trim().toLowerCase();
   const matches = WALLETS.filter(([id, name]) => `${id} ${name}`.toLowerCase().includes(q));
-  const previews = PREVIEW_WALLETS.filter(([id, name]) => `${id} ${name}`.toLowerCase().includes(q));
+  const extras = EXTRA_WALLETS.filter(([id, name]) => `${id} ${name}`.toLowerCase().includes(q));
   const options = [
     ...matches.map(([id, name, c, g]) => `<button class="wopt" data-w="${id}">${wtok(c, g)}<b>${name}</b></button>`),
-    ...previews.map(([, name]) => `<button class="wopt wopt--preview" aria-label="${name}, preview only" disabled>${wtok('#8791a5', 'W')}<b>${name}</b></button>`),
+    ...extras.map(([id, name]) => `<button class="wopt wopt--extra" data-w="${id}" aria-label="${name}, simulated demo option">${wtok('#8791a5', 'W')}<b>${name}</b></button>`),
   ];
   return options.length
     ? options.join('')
@@ -241,16 +241,18 @@ function bridgeDialog(from = 'Ethereum', to = 'Base') {
   refresh();
 }
 const connectDialog = () => {
-  const count = WALLETS.length + PREVIEW_WALLETS.length;
-  const note = PREVIEW_WALLETS.length
-    ? `Preview list: ${WALLETS.length} simulated choices and ${PREVIEW_WALLETS.length} display-only entries. The display-only entries cannot connect.`
-    : `Choose from ${WALLETS.length} simulated wallet options. This demo never connects to a real wallet or handles funds.`;
+  const count = WALLETS.length + EXTRA_WALLETS.length;
+  const note = `Demo mode: all ${count} wallet choices are simulated. No wallet provider is contacted and no funds are handled.`;
   openDlg('Connect a wallet', `<p class="dim">${note}</p><label class="wallet-search">${ic('search')}<input type="search" data-wallet-search aria-label="Search wallet options" placeholder="Search through ${count} wallets..." autocomplete="off"></label><div class="wgrid" data-wallet-results>${walletOptions()}</div>`);
 };
 const networkDialog = () => openDlg('Select a network', `<p class="dim">Choose the network to view. Example networks for this demo.</p><div class="wgrid">${NETWORKS.map(([id, name, c, g]) => `<button class="wopt${S.network === id ? ' is-on' : ''}" data-net="${id}">${wtok(c, g)}<b>${name}</b></button>`).join('')}</div>`);
-const connectWith = (id) => { const w = WALLETS.find((x) => x[0] === id); S.connected = true; S.wallet_name = w[1]; save(); closeDlg(); draw(); toast(`Connected with ${w[1]}`); };
+const connectWith = (id) => {
+  const wallet = WALLETS.find((x) => x[0] === id) || EXTRA_WALLETS.find((x) => x[0] === id);
+  if (!wallet) { toast('That demo wallet option is unavailable.'); return; }
+  S.connected = true; S.wallet_name = wallet[1]; save(); closeDlg(); draw(); toast(`Demo connected with ${wallet[1]}`);
+};
 const setNetwork = (id) => { S.network = id; save(); closeDlg(); draw(); toast(`Switched to ${netById(id)[1]}`); };
-const accountDialog = () => openDlg(S.wallet_name || 'Wallet', `<div class="winfo">${wtok('#998fff', (S.wallet_name || 'W')[0])}<div><b>${S.wallet_name || 'Wallet'}</b><small>0x7c…a91e · ${netById(S.network)[1]}</small></div></div>${walletPanel()}<div class="row"><button class="b b--l" data-do="logout">Disconnect</button><button class="b b--l" data-do="reset">Reset demo</button></div>`);
+const accountDialog = () => openDlg(S.wallet_name || 'Wallet', `<div class="winfo">${wtok('#998fff', (S.wallet_name || 'W')[0])}<div><b>${S.wallet_name || 'Wallet'}</b><small>Simulated account · 0x7c…a91e · ${netById(S.network)[1]}</small></div></div>${walletPanel()}<div class="row"><button class="b b--l" data-do="logout">Disconnect</button><button class="b b--l" data-do="reset">Reset demo</button></div>`);
 const settingsDialog = () => openDlg('Settings', '<p class="dim">Your demo balances are saved in this browser only.</p><div class="row"><button class="b b--l" data-do="privacy">Manage analytics</button><button class="b b--l" data-do="reset">Reset demo</button></div>');
 
 const formMax = () => (form.kind === 'act' ? E.maxFor(S, form.act, form.market, form.sym) : form.kind === 'swap' ? S.wallet[form.from] || 0 : E.onNetwork(S, form.from));
