@@ -156,8 +156,8 @@ const WALLETS = [
   ['walletconnect', 'WalletConnect', '#3b99fc', 'W'], ['rabby', 'Rabby', '#7084ff', 'R'], ['okx', 'OKX Wallet', '#111', 'O'], ['phantom', 'Phantom', '#ab9ff2', 'P'],
   ['rainbow', 'Rainbow', '#f1517b', 'R'], ['ledger', 'Ledger', '#222', 'L'], ['safe', 'Safe', '#12 a45a'.replace(' ',''), 'S'], ['other', 'Browser wallet', '#6b7280', '+'],
 ];
-const MOCK_WALLETS = APP === 'markets'
-  ? Array.from({ length: 615 }, (_, i) => [`preview-${i + 1}`, `Mock wallet ${String(i + 1).padStart(3, '0')}`])
+const PREVIEW_WALLETS = APP === 'markets'
+  ? Array.from({ length: 615 }, (_, i) => [`preview-${i + 1}`, `Wallet ${String(i + 1).padStart(3, '0')}`])
   : [];
 const NETWORKS = [
   ['ethereum', 'Ethereum', '#627eea', 'E'], ['polygon', 'Polygon', '#8247e5', 'P'], ['arbitrum', 'Arbitrum', '#28a0f0', 'A'], ['optimism', 'Optimism', '#ff0420', 'O'],
@@ -168,14 +168,14 @@ const wtok = (c, g) => `<span class="wtk" style="--c:${c}" aria-hidden="true">${
 const walletOptions = (query = '') => {
   const q = query.trim().toLowerCase();
   const matches = WALLETS.filter(([id, name]) => `${id} ${name}`.toLowerCase().includes(q));
-  const previews = MOCK_WALLETS.filter(([id, name]) => `${id} ${name}`.toLowerCase().includes(q));
+  const previews = PREVIEW_WALLETS.filter(([id, name]) => `${id} ${name}`.toLowerCase().includes(q));
   const options = [
     ...matches.map(([id, name, c, g]) => `<button class="wopt" data-w="${id}">${wtok(c, g)}<b>${name}</b></button>`),
-    ...previews.map(([, name]) => `<button class="wopt wopt--preview" disabled>${wtok('#9aa0aa', 'M')}<span class="wopt__meta"><b>${name}</b><small>Mockup only</small></span></button>`),
+    ...previews.map(([, name]) => `<button class="wopt wopt--preview" aria-label="${name}, preview only" disabled>${wtok('#8791a5', 'W')}<b>${name}</b></button>`),
   ];
   return options.length
     ? options.join('')
-    : '<p class="wallet-empty" role="status">No wallet entries match your search.</p>';
+    : '<p class="wallet-empty" role="status">No wallet options match your search.</p>';
 };
 const netById = (id) => NETWORKS.find((n) => n[0] === id) || NETWORKS[0];
 const netBtn = () => { const [, name, c, g] = netById(S.network); return `<button class="b bnet" data-do="network" aria-label="Network: ${name}">${wtok(c, g)}<span class="bnet__n">${name}</span><i>⌄</i></button>`; };
@@ -241,11 +241,11 @@ function bridgeDialog(from = 'Ethereum', to = 'Base') {
   refresh();
 }
 const connectDialog = () => {
-  const count = WALLETS.length + MOCK_WALLETS.length;
-  const note = MOCK_WALLETS.length
-    ? `Mockup only: ${count} entries are shown for layout and search testing. Only ${WALLETS.length} are simulated choices; the other ${MOCK_WALLETS.length} are placeholders and cannot connect.`
+  const count = WALLETS.length + PREVIEW_WALLETS.length;
+  const note = PREVIEW_WALLETS.length
+    ? `Preview list: ${WALLETS.length} simulated choices and ${PREVIEW_WALLETS.length} display-only entries. The display-only entries cannot connect.`
     : `Choose from ${WALLETS.length} simulated wallet options. This demo never connects to a real wallet or handles funds.`;
-  openDlg('Connect a wallet', `<p class="dim">${note}</p><label class="wallet-search">${ic('search')}<input type="search" data-wallet-search aria-label="Search wallet mockup entries" placeholder="Search among ${count} wallet entries" autocomplete="off"></label><div class="wgrid" data-wallet-results>${walletOptions()}</div>`);
+  openDlg('Connect a wallet', `<p class="dim">${note}</p><label class="wallet-search">${ic('search')}<input type="search" data-wallet-search aria-label="Search wallet options" placeholder="Search ${count} options" autocomplete="off"></label><div class="wgrid" data-wallet-results>${walletOptions()}</div>`);
 };
 const networkDialog = () => openDlg('Select a network', `<p class="dim">Choose the network to view. Example networks for this demo.</p><div class="wgrid">${NETWORKS.map(([id, name, c, g]) => `<button class="wopt${S.network === id ? ' is-on' : ''}" data-net="${id}">${wtok(c, g)}<b>${name}</b></button>`).join('')}</div>`);
 const connectWith = (id) => { const w = WALLETS.find((x) => x[0] === id); S.connected = true; S.wallet_name = w[1]; save(); closeDlg(); draw(); toast(`Connected with ${w[1]}`); };

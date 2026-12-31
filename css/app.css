@@ -224,8 +224,7 @@ svg { display: block; }
 .wopt.is-on { box-shadow: inset 0 0 0 2px #998fff; }
 .wopt b { font-weight: 600; }
 .wopt:disabled { cursor: default; opacity: 0.78; }
-.wopt__meta { display: grid; gap: 2px; }
-.wopt__meta small { font-size: 12px; }
+.wopt--preview:disabled { opacity: 0.92; }
 .wallet-search { display: flex; align-items: center; gap: 10px; height: 44px; margin-top: 16px; padding: 0 12px; border: 1px solid var(--ln); border-radius: 11px; background: var(--bg2); color: var(--dim); }
 .wallet-search:focus-within { border-color: #998fff; }
 .wallet-search svg { width: 18px; height: 18px; flex: none; }
