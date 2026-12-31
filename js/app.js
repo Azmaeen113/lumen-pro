@@ -162,6 +162,13 @@ const NETWORKS = [
   ['scroll', 'Scroll', '#ffd9a0', 'S'], ['zksync', 'zkSync Era', '#8c8dfc', 'Z'], ['linea', 'Linea', '#61dfff', 'L'], ['sonic', 'Sonic', '#1a1a2e', 'S'],
 ];
 const wtok = (c, g) => `<span class="wtk" style="--c:${c}" aria-hidden="true">${g}</span>`;
+const walletOptions = (query = '') => {
+  const q = query.trim().toLowerCase();
+  const matches = WALLETS.filter(([id, name]) => `${id} ${name}`.toLowerCase().includes(q));
+  return matches.length
+    ? matches.map(([id, name, c, g]) => `<button class="wopt" data-w="${id}">${wtok(c, g)}<b>${name}</b></button>`).join('')
+    : '<p class="wallet-empty" role="status">No demo wallet options match your search.</p>';
+};
 const netById = (id) => NETWORKS.find((n) => n[0] === id) || NETWORKS[0];
 const netBtn = () => { const [, name, c, g] = netById(S.network); return `<button class="b bnet" data-do="network" aria-label="Network: ${name}">${wtok(c, g)}<span class="bnet__n">${name}</span><i>⌄</i></button>`; };
 const walletBtn = () => (S.connected ? `<button class="b" data-do="account"><i class="dot"></i>${S.wallet_name || "Wallet"}</button>` : '<button class="b b--w" data-do="connect">Connect Wallet</button>');
@@ -225,7 +232,7 @@ function bridgeDialog(from = 'Ethereum', to = 'Base') {
   openDlg('Bridge LUSD', `<div class="nets"><label>From${coinPick('from', from, nets)}</label><button class="flip" data-do="flip" aria-label="Switch direction">→</button><label>To${coinPick('to', to, nets)}</label></div>${amountBox(`<b>${tok('LUSD', 'tk--s')}LUSD</b>`, 'Amount')}<ul class="facts" data-facts></ul><p class="err" data-err role="alert"></p><button class="b b--w b--l" data-do="submit">Bridge</button>`);
   refresh();
 }
-const connectDialog = () => openDlg('Connect a wallet', `<p class="dim">Pick a wallet to continue. This is a simulation — it opens a demo balance and never asks for your recovery phrase or private key.</p><div class="wgrid">${WALLETS.map(([id, name, c, g]) => `<button class="wopt" data-w="${id}">${wtok(c, g)}<b>${name}</b></button>`).join('')}</div>`);
+const connectDialog = () => openDlg('Connect a wallet', `<p class="dim">Choose from ${WALLETS.length} simulated wallet options. This demo never connects to a real wallet or handles funds.</p><label class="wallet-search">${ic('search')}<input type="search" data-wallet-search aria-label="Search demo wallet options" placeholder="Search among ${WALLETS.length} demo wallets" autocomplete="off"></label><div class="wgrid" data-wallet-results>${walletOptions()}</div>`);
 const networkDialog = () => openDlg('Select a network', `<p class="dim">Choose the network to view. Example networks for this demo.</p><div class="wgrid">${NETWORKS.map(([id, name, c, g]) => `<button class="wopt${S.network === id ? ' is-on' : ''}" data-net="${id}">${wtok(c, g)}<b>${name}</b></button>`).join('')}</div>`);
 const connectWith = (id) => { const w = WALLETS.find((x) => x[0] === id); S.connected = true; S.wallet_name = w[1]; save(); closeDlg(); draw(); toast(`Connected with ${w[1]}`); };
 const setNetwork = (id) => { S.network = id; save(); closeDlg(); draw(); toast(`Switched to ${netById(id)[1]}`); };
@@ -304,6 +311,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('input', (e) => {
   if (e.target.matches('[data-q]')) { ui.q = e.target.value; redrawRows(); }
   if (e.target.matches('[data-amount]')) { form.exact = null; refresh(); }
+  if (e.target.matches('[data-wallet-search]')) $('[data-wallet-results]', dlg).innerHTML = walletOptions(e.target.value);
 });
 document.addEventListener('change', (e) => {
   if (e.target.matches('[data-cat]')) { ui.cat = e.target.value; redrawRows(); }
