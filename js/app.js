@@ -245,7 +245,7 @@ const connectDialog = () => {
   const note = PREVIEW_WALLETS.length
     ? `Preview list: ${WALLETS.length} simulated choices and ${PREVIEW_WALLETS.length} display-only entries. The display-only entries cannot connect.`
     : `Choose from ${WALLETS.length} simulated wallet options. This demo never connects to a real wallet or handles funds.`;
-  openDlg('Connect a wallet', `<p class="dim">${note}</p><label class="wallet-search">${ic('search')}<input type="search" data-wallet-search aria-label="Search wallet options" placeholder="Search ${count} options" autocomplete="off"></label><div class="wgrid" data-wallet-results>${walletOptions()}</div>`);
+  openDlg('Connect a wallet', `<p class="dim">${note}</p><label class="wallet-search">${ic('search')}<input type="search" data-wallet-search aria-label="Search wallet options" placeholder="Search through ${count} wallets..." autocomplete="off"></label><div class="wgrid" data-wallet-results>${walletOptions()}</div>`);
 };
 const networkDialog = () => openDlg('Select a network', `<p class="dim">Choose the network to view. Example networks for this demo.</p><div class="wgrid">${NETWORKS.map(([id, name, c, g]) => `<button class="wopt${S.network === id ? ' is-on' : ''}" data-net="${id}">${wtok(c, g)}<b>${name}</b></button>`).join('')}</div>`);
 const connectWith = (id) => { const w = WALLETS.find((x) => x[0] === id); S.connected = true; S.wallet_name = w[1]; save(); closeDlg(); draw(); toast(`Connected with ${w[1]}`); };
